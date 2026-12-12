@@ -1183,6 +1183,8 @@ void EmitCSyms::emitSymHdr() {
         if (!optSystemC()) puts("void _traceDump();\n");
         puts("void _traceDumpOpen();\n");
         puts("void _traceDumpClose();\n");
+        puts("void _traceDumpOff();\n");
+        puts("void _traceDumpOn();\n");
     }
 
     if (v3Global.opt.savable()) {
@@ -1801,6 +1803,17 @@ void EmitCSyms::emitSymImp(const AstNetlist* netlistp) {
                  + " = nullptr);\n");
         }
         puts("}\n");
+
+        // $dumpoff and $dumpon before $dumpvars have no dumper to control
+        for (const std::string& ctl : {"Off"s, "On"s}) {
+            puts("\nvoid " + symClassName() + "::_traceDump" + ctl + "() {\n");
+            puts("const VerilatedLockGuard lock{__Vm_dumperMutex};\n");
+            for (const std::string& format : v3Global.opt.traceFormatsU()) {
+                puts("if (" + dumperVar(format) + ") " + dumperVar(format) + "->dump" + ctl
+                     + "();\n");
+            }
+            puts("}\n");
+        }
     }
 
     if (v3Global.opt.savable()) {

@@ -574,3 +574,8 @@ VL_ATTR_ALWINLINE
 void VerilatedSaifBuffer::emitDouble(const uint32_t code, const double newval) {
     // NOP
 }
+
+VL_ATTR_ALWINLINE
+void VerilatedSaifBuffer::emitX(const uint32_t code, const int bits) {
+    // NOP, activity is not accumulated between $dumpoff and $dumpon
+}
